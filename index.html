@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Museo Interactivo</title>
+  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.3/dist/aframe-extras.min.js"></script>
+</head>
+<body>
+<a-scene>
+
+  <a-asset-item id="tinker-obj" src="objetos/Neat Waasa-Wolt (2)/tinker.obj"></a-asset-item>
+  <a-asset-item id="tinker-mtl" src="objetos/Neat Waasa-Wolt (2)/obj.mtl"></a-asset-item>
+
+  <a-obj-model id="modelo" src="#tinker-obj" mtl="#tinker-mtl"
+    position="0 0 -10" rotation="-90 0 0" scale="0.5 0.5 0.5"></a-obj-model>
+
+  <!-- RIG: es el que se mueve. La camara y los controles van dentro, relativos al rig -->
+  <a-entity id="rig" position="0 20 130" movement-controls="fly: true; speed: 0.2">
+
+    <a-camera id="camara" look-controls wasd-controls="fly: true">
+      <a-cursor id="cursor-mouse" cursor="rayOrigin: mouse" raycaster="objects: .clickeable, #modelo; far: 200; recursive: true" fuse="false"></a-cursor>
+
+      <!-- Cursor de mirada para VR sin controles (Cardboard): mira un botón ~1.2s y se activa solo -->
+      <a-entity id="cursor-gaze" visible="false"
+        cursor="fuse: true; fuseTimeout: 1200"
+        raycaster="objects: .clickeable, #modelo; far: 200; recursive: true"
+        geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.012"
+        material="color: #D32F2F; shader: flat"
+        position="0 0 -1"></a-entity>
+
+      <a-entity id="cuadro" visible="false" position="0 0 -3" scale="0.8 0.8 0.8">
+        <a-plane width="5" height="2.7" color="#FFFFFF" opacity="0.97"></a-plane>
+        <a-text id="tituloInfo" align="center" width="5" position="0 0.85 0.03" color="#111"></a-text>
+        <a-text id="textoInfo" align="center" width="4.2" position="0 0.15 0.03" color="#111"></a-text>
+        <a-plane id="cerrar" class="clickeable" width="1.3" height="0.45" position="0 -0.85 0.05" color="#D32F2F"></a-plane>
+        <a-text value="CERRAR" align="center" width="2.5" position="0 -0.85 0.08" color="#FFF"></a-text>
+      </a-entity>
+    </a-camera>
+
+    <!-- Controles de VR: laser-controls dispara un rayo y detecta el gatillo como "click" -->
+    <a-entity id="laser-izq" laser-controls="hand: left" raycaster="objects: .clickeable, #modelo; far: 200; recursive: true" line="color: #D32F2F; opacity: 0.75"></a-entity>
+    <a-entity id="laser-der" laser-controls="hand: right" raycaster="objects: .clickeable, #modelo; far: 200; recursive: true" line="color: #D32F2F; opacity: 0.75"></a-entity>
+
+  </a-entity>
+
+  <a-sky color="#FAFAFA"></a-sky>
+
+  <script>
+    // Info de cada botón (la clave es el nombre real del mesh en three.js)
+    const info = {
+      "group_15_15277357":  ["CLI",        "Interfaz de texto que permite dar comandos a la computadora escribiendolos directamente, sin usar el mouse. Es rapida, precisa y muy usada por programadores y administradores de sistemas para tareas avanzadas."],
+      "group_20_15277357":  ["Ubuntu",     "Distribucion de Linux gratuita y de codigo abierto, lanzada en 2004 por la empresa Canonical. Es muy popular en servidores, computadoras personales y en el mundo educativo por ser facil de usar y personalizar."],
+      "group_24_15277357":  ["Disco Duro", "Almacena datos de forma permanente usando discos magneticos giratorios y un cabezal que lee y escribe la informacion. Aunque son mas lentos que los SSD, ofrecen mucha capacidad a bajo costo."],
+      "group_29_15277357":  ["Windows",    "Sistema operativo de Microsoft con interfaz grafica, lanzado en 1985. Es el sistema operativo mas usado en computadoras personales del mundo gracias a su compatibilidad con miles de programas."],
+      "group_38_15277357":  ["HTML",       "Lenguaje que estructura el contenido de las paginas web, definiendo titulos, parrafos, imagenes, botones y enlaces. Sus siglas significan HyperText Markup Language."],
+      "group_42_15277357":  ["CSS",        "Lenguaje que da estilo visual a las paginas web: colores, tamanos, tipografias y diseno general. Permite separar el contenido (HTML) de la apariencia del sitio."],
+      "group_438_15277357": ["Python",     "Lenguaje de programacion de sintaxis simple y facil de leer, creado en 1991. Es muy usado en inteligencia artificial, ciencia de datos, automatizacion de tareas y desarrollo web."],
+      "group_435_15277357": ["JavaScript", "Lenguaje que da interactividad a las paginas web y corre directamente en el navegador. Permite crear botones, animaciones, formularios dinamicos y aplicaciones completas sin recargar la pagina."],
+      "group_90_15277357":  ["Motherboard","Placa principal que conecta e integra todos los componentes de una computadora, como el procesador, la memoria RAM, el disco duro y las tarjetas de expansion. Es el esqueleto que hace que todo funcione en conjunto."],
+      "group_86_15277357":  ["Teclado",    "Dispositivo de entrada usado para escribir texto y enviar comandos a la computadora. Existen distintos tipos, como mecanicos, de membrana y ergonomicos, cada uno pensado para un uso diferente."],
+      "group_82_15277357":  ["Monitor",    "Dispositivo de salida que muestra visualmente la informacion procesada por la computadora. Puede ser de tecnologia LCD, LED u OLED, y se mide por su resolucion y tamano en pulgadas."],
+      "group_78_15277357":  ["Computadora","Maquina electronica que procesa datos siguiendo instrucciones llamadas programas. Combina hardware (partes fisicas) y software (programas) para realizar todo tipo de tareas."],
+      "group_66_15277357":  ["Redes",      "Conjunto de computadoras conectadas entre si para compartir informacion y recursos. Se clasifican segun su alcance: LAN (red local), MAN (de una ciudad), WAN (de varios paises) y PAN (red personal)."],
+      "group_62_15277357":  ["Cable de Red","Cable tipo UTP que transporta datos entre dispositivos dentro de una red local. Su velocidad y calidad dependen de la categoria del cable, por ejemplo Cat5e o Cat6."],
+      "group_58_15277357":  ["RJ45",       "Conector estandar de 8 pines usado en los extremos de los cables de red Ethernet. Permite conectar fisicamente una computadora a un switch, router o modem."],
+      "group_54_15277357":  ["Puerto Ethernet", "Entrada fisica que permite conectar una computadora a una red mediante un cable, ofreciendo una conexion mas estable y rapida que el Wi-Fi."],
+      "group_94_15277357":  ["Bienvenida", "Bienvenido al museo interactivo de computacion. Aqui podras explorar sistemas operativos, lenguajes de programacion, componentes de hardware y conceptos de redes. Haz clic en los botones rojos para descubrir mas sobre cada tema."]
+    };
+
+    const modelo = document.querySelector("#modelo");
+    const cuadro = document.querySelector("#cuadro");
+    const titulo = document.querySelector("#tituloInfo");
+    const texto = document.querySelector("#textoInfo");
+
+    // Marcar como botón cada mesh cuyo nombre está en "info"
+    modelo.addEventListener("model-loaded", () => {
+      let encontrados = 0;
+      const nombresEnModelo = [];
+      modelo.getObject3D("mesh").traverse(obj => {
+        if (obj.isMesh) {
+          nombresEnModelo.push(obj.name);
+          if (info[obj.name]) {
+            obj.userData.boton = obj.name;
+            encontrados++;
+          }
+        }
+      });
+      console.log(`[museo] Modelo cargado. Botones coincidentes: ${encontrados} de ${Object.keys(info).length} esperados.`);
+      if (encontrados < Object.keys(info).length) {
+        console.log("[museo] Nombres de TODAS las mallas encontradas en el modelo:", nombresEnModelo);
+        console.log("[museo] Claves esperadas en 'info':", Object.keys(info));
+      }
+    });
+
+    // Función de click compartida: sube por los padres hasta encontrar un botón marcado
+    function manejarClick(e) {
+      let obj = e.detail?.intersection?.object;
+      console.log("[museo] Click detectado. Objeto tocado:", obj ? obj.name : "(ninguno / sin intersection)");
+
+      while (obj && !obj.userData.boton) obj = obj.parent;
+
+      if (obj && obj.userData.boton) {
+        console.log("[museo] Botón identificado:", obj.userData.boton);
+        const [t, txt] = info[obj.userData.boton];
+        titulo.setAttribute("value", t);
+        texto.setAttribute("value", txt);
+        cuadro.setAttribute("visible", true);
+      } else {
+        console.log("[museo] No se encontró un botón asociado a este clic.");
+      }
+    }
+
+    // Se registra el mismo handler en el cursor de mouse Y en ambos controles de VR
+    document.querySelector("#modelo").parentNode; // no-op, deja el modelo cargado antes de listeners
+    document.querySelector("#cursor-mouse").addEventListener("click", manejarClick);
+    document.querySelector("#cursor-gaze").addEventListener("click", manejarClick);
+    document.querySelector("#laser-izq").addEventListener("click", manejarClick);
+    document.querySelector("#laser-der").addEventListener("click", manejarClick);
+
+    document.querySelector("#cerrar").addEventListener("click", () => {
+      cuadro.setAttribute("visible", false);
+    });
+
+    // Al entrar a VR (Cardboard/celular): usar cursor de mirada. Al salir: volver al cursor de mouse.
+    const escena = document.querySelector("a-scene");
+    const cursorMouse = document.querySelector("#cursor-mouse");
+    const cursorGaze = document.querySelector("#cursor-gaze");
+
+    escena.addEventListener("enter-vr", () => {
+      cursorMouse.setAttribute("visible", false);
+      cursorGaze.setAttribute("visible", true);
+    });
+    escena.addEventListener("exit-vr", () => {
+      cursorMouse.setAttribute("visible", true);
+      cursorGaze.setAttribute("visible", false);
+    });
+
+  </script>
+
+</a-scene>
+</body>
+</html>
